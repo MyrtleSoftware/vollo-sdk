@@ -143,8 +143,12 @@ all_configs = {
     "nt400d11_c6b32": vollo_compiler.Config.napatech_nt400d11_c6b32(),
     "v80_c6b32": vollo_compiler.Config.amd_v80_c6b32(),
     "v80ll_c6b32": vollo_compiler.Config.amd_v80ll_c6b32(),
-    "artena_c8b32": vollo_compiler.Config.silicom_artena_c8b32(),
-    "artena_c8b32lstm": vollo_compiler.Config.silicom_artena_c8b32lstm(),
+    "artena_sg2_c8b32": vollo_compiler.Config.silicom_artena_sg2_c8b32(),
+    "artena_sg2_c8b32lstm": vollo_compiler.Config.silicom_artena_sg2_c8b32lstm(),
+    # The names from before the SG3 Artena, still accepted.
+    "artena_c8b32": vollo_compiler.Config.silicom_artena_sg2_c8b32(),
+    "artena_c8b32lstm": vollo_compiler.Config.silicom_artena_sg2_c8b32lstm(),
+    "artena_sg3_c8b32": vollo_compiler.Config.silicom_artena_sg3_c8b32(),
 }
 
 # The number of timesteps in the streaming dimension of the model

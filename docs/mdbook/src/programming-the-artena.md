@@ -11,25 +11,21 @@ source <path-to-VOLLO_SDK>/setup.sh
 
 ## Download the bitstream for your FPGA
 
-The bitstream is available on the [Github Release page] alongside the Vollo SDK. For example to
-download the bitstream for the Silicom `Artena` board with the `c8b32` configuration of Vollo:
+The bitstream is available on the [Github Release page] alongside the Vollo SDK. To download the
+bitstream for the SG3 Silicom `Artena` board with the `c8b32` configuration of Vollo:
 
 [Github Release page]: https://github.com/MyrtleSoftware/vollo-sdk/releases/
 
 ```sh
-curl -LO https://github.com/MyrtleSoftware/vollo-sdk/releases/download/v30.2.0/vollo-silicom-artena-c8b32-30.2.tar.gz
+curl -LO https://github.com/MyrtleSoftware/vollo-sdk/releases/download/v30.2.1/vollo-silicom-artena-sg3-c8b32-30.2.tar.gz
 mkdir -p $VOLLO_SDK/bitstream
-tar -xzf vollo-silicom-artena-c8b32-30.2.tar.gz -C $VOLLO_SDK/bitstream
+tar -xzf vollo-silicom-artena-sg3-c8b32-30.2.tar.gz -C $VOLLO_SDK/bitstream
 ```
 
-An LSTM-only image is available for the Artena which runs at a slightly higher clock frequency than the full-featured-Vollo
-c8b32 version. This may be downloaded as follows:
-
-```sh
-curl -LO https://github.com/MyrtleSoftware/vollo-sdk/releases/download/v30.2.0/vollo-silicom-artena-c8b32lstm-30.2.tar.gz
-mkdir -p $VOLLO_SDK/bitstream
-tar -xzf vollo-silicom-artena-c8b32lstm-30.2.tar.gz -C $VOLLO_SDK/bitstream
-```
+This image is for the SG3 Artena only. `vollo-tool` refuses to flash it onto an SG2 card, and the
+Vollo runtime refuses to run it on one. Keep the `.json` file beside the `.pdi`, as `vollo-tool`
+reads it to tell which speed grade the image is for. This release has no image for the SG2
+Artena.
 
 ## Programming the FPGA via JTAG
 
@@ -81,10 +77,10 @@ system so that the device can be programmed over JTAG.
       Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
       ```
 
-2. Run the `flash_vollo-silicom-artena-c8b32.tcl` script to program the Artena board:
+2. Run the `flash_vollo-silicom-artena-sg3-c8b32.tcl` script to program the Artena board:
 
     ```sh
-    sudo $VIVADO_DIR/2026.1/Vivado_Lab/bin/vivado_lab -mode batch -source ./flash_vollo-silicom-artena-c8b32.tcl
+    sudo $VIVADO_DIR/2026.1/Vivado_Lab/bin/vivado_lab -mode batch -source ./flash_vollo-silicom-artena-sg3-c8b32.tcl
     ```
 
    This prints out a lot of lines while programming and takes about 10 minutes.
@@ -96,6 +92,12 @@ system so that the device can be programmed over JTAG.
    ```
 
    Make sure that you ran `vivado_lab` with `sudo` and that the USB cable is plugged in.
+
+   The script reads the card's VCCINT and refuses an SG2 card. If the image the card is running gives
+   no reading, the script first loads `artena_version_test_image.pdi` from the tarball, which is safe
+   on either speed grade, and reads VCCINT under that. Once VCCINT shows an SG3 card, the script
+   loads the release image and writes it to flash. If the script stops because the card is an SG2,
+   cold boot the machine before you use the card.
 
    After programming you must power cycle the host for the new bitstream to be loaded.
 
@@ -132,11 +134,14 @@ The following instructions will program the Vollo bitstream over PCIe:
 2. Once the kernel driver is loaded you can program the flash with `vollo-tool`:
 
    ```sh
-   sudo $VOLLO_SDK/bin/vollo-tool fpga-config overwrite-partition ${device_index:?} $VOLLO_SDK/bitstream/vollo-silicom-artena-c8b32.pdi USER_IMAGE
+   sudo $VOLLO_SDK/bin/vollo-tool fpga-config overwrite-partition ${device_index:?} $VOLLO_SDK/bitstream/vollo-silicom-artena-sg3-c8b32.pdi USER_IMAGE
    ```
 
    The progress will be displayed and it should take a couple of minutes to program the flash. You will
    need to power cycle the host for the new bitstream to be loaded.
+
+   `vollo-tool` tells an SG3 card from an SG2 one through the Vollo image it is running. An SG3
+   card that is not yet running a Vollo image must be programmed over JTAG first.
 
 3. If successful the device should now enumerate as a Myrtle.ai Vollo device:
 
