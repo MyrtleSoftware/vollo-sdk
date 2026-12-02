@@ -1,5 +1,18 @@
 # Changelog
 
+## 30.2.1
+
+- Support for the SG3 Artena at 330 MHz
+  - A bitstream for it, `vollo-silicom-artena-sg3-c8b32`, which runs the `c8b32` configuration
+  - `Config.silicom_artena_sg3_c8b32()` in `vollo_compiler`
+- `vollo-tool` refuses to flash an SG2 Artena bitstream onto an SG3 card, or an SG3 bitstream onto
+  an SG2 card.
+- The SG2 (-2LHP) Artena's compiler configs are renamed to `Config.silicom_artena_sg2_c8b32()`
+  and `Config.silicom_artena_sg2_c8b32lstm()`. The old config and preset names are deprecated.
+- SG2 Artena bitstreams are named `vollo-silicom-artena-sg2-<config>` from this release on. Flash
+  them with this release's `vollo-tool` or later. Earlier versions don't recognise the new board
+  name and refuse to flash them.
+
 ## 30.2.0
 
 - `vollo-rt` has an experimental external-input API, through which a GPU or other producer
